@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobisomem Online</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div id="login-screen" class="screen">
+        <h1 style="font-size: 3rem; margin-bottom: 5px;">🐺</h1>
+        <h1>Lobisomem</h1>
+        <p style="color:#888; margin-bottom: 20px;">Neon Edition</p>
+        
+        <input type="text" id="username" placeholder="Seu Nickname" style="margin-bottom: 20px; text-align:center;">
+        
+        <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; width:100%">
+            <div class="minigame-box" style="flex:1; min-width:250px; max-width:300px">
+                <h3>Criar Sala</h3>
+                <p style="font-size:0.8rem; color:#888; margin-bottom:15px">Você será o Host</p>
+                <button onclick="createRoom()" style="width:100%">CRIAR NOVA +</button>
+            </div>
+
+            <div class="minigame-box" style="flex:1; min-width:300px; max-width:400px">
+                <h3>Salas Ativas</h3>
+                <div id="rooms-list-container" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                    <p style="color:#666; padding:10px">Buscando salas...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lobby-screen" class="screen hidden">
+        <div style="background:#333; padding:10px 20px; border-radius:8px; display:inline-block; margin-bottom:20px; border:1px solid #555">
+            Sala: <span id="room-code-display" style="font-size:1.5rem; color:var(--secondary); font-weight:bold; letter-spacing:2px">----</span>
+        </div>
+        
+        <h2>Jogadores <span style="font-size:0.6em; color:#888" id="player-count-display">(0)</span></h2>
+        
+        <div id="player-list-lobby" class="players-grid"></div>
+        
+        <div id="host-controls" class="hidden" style="margin-top: 30px; border-top: 1px solid #333; padding-top:20px;">
+            <h3>Configurar Partida</h3>
+            
+            <div style="margin-bottom: 20px;">
+                Tempo (segundos): <input id="conf-time" type="number" value="120" class="role-count-input" style="width: 80px" onchange="sendConfig()">
+            </div>
+
+            <div class="roles-grid">
+                <div class="role-card-conf">
+                    <div class="role-icon">🐺</div><div class="role-name">Lobos</div>
+                    <input id="conf-wolf" type="number" min="0" value="1" class="role-count-input" onchange="calcVillagers()">
+                </div>
+                <div class="role-card-conf">
+                    <div class="role-icon">🧙‍♀️</div><div class="role-name">Bruxa</div>
+                    <input id="conf-witch" type="number" min="0" value="1" class="role-count-input" onchange="calcVillagers()">
+                </div>
+                <div class="role-card-conf">
+                    <div class="role-icon">🩺</div><div class="role-name">Médico</div>
+                    <input id="conf-medic" type="number" min="0" value="1" class="role-count-input" onchange="calcVillagers()">
+                </div>
+                <div class="role-card-conf">
+                    <div class="role-icon">🤡</div><div class="role-name">Bobo</div>
+                    <input id="conf-fool" type="number" min="0" value="0" class="role-count-input" onchange="calcVillagers()">
+                </div>
+                <div class="role-card-conf" style="border-color: #555; opacity: 0.8;">
+                    <div class="role-icon">🧑‍🌾</div><div class="role-name">Aldeões</div>
+                    <span id="villager-calc" style="font-size: 1.2rem; font-weight: bold; color: var(--secondary)">0</span>
+                </div>
+            </div>
+
+            <button onclick="socket.emit('startGame')" style="width: 100%; margin: 20px 0; font-size:1.2rem">INICIAR PARTIDA 🚀</button>
+        </div>
+
+        <div id="waiting-msg" class="hidden" style="margin-top:20px; color:#888; animation: pulse 1.5s infinite">
+            Aguardando o Host iniciar... ☕
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div class="game-header">
+            <div style="display:flex; align-items:center">
+                <span id="phase-badge" class="phase-badge phase-day">DIA</span>
+                <span id="timer-display" style="margin-left:15px; font-weight:normal; font-family:monospace; font-size:1.2rem"></span>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size:0.7rem; display:block; color:#888; text-transform:uppercase; letter-spacing:1px">Seu Papel</span>
+                <span id="my-role-display" style="font-weight: bold; font-size: 1.1rem">Papel</span>
+            </div>
+        </div>
+
+        <div id="action-area" class="action-box"></div>
+        <div id="players-grid" class="players-grid"></div>
+        
+        <button class="btn-secondary" onclick="if(confirm('Tem certeza? Isso vai resetar para todos.')) socket.emit('resetGame')">Resetar Sala</button>
+    </div>
+
+    <div id="game-over-screen" class="screen hidden overlay">
+        <h1 id="winner-text" style="font-size: 3rem; color: var(--secondary); text-shadow: 0 0 20px var(--secondary)">VENCEDOR</h1>
+        <p id="winner-sub" style="font-size: 1.2rem; margin-bottom:30px">Detalhes</p>
+        <button onclick="socket.emit('resetGame')">Voltar ao Lobby</button>
+    </div>
+
+</body>
+</html>
